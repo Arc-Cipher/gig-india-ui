@@ -73,7 +73,7 @@ export interface BuyerProfileResponse {
   id: number;
   userId: number;
   fullName: string;
-  email: string;
+  email?: string;
   phone?: string;
   companyName?: string;
   industry?: string;
