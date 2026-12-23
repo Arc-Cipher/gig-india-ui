@@ -337,10 +337,12 @@ export function ProfilePage() {
                   </>
                 )}
               </div>
-              <div className="profile-contact">
-                <a href={`mailto:${user.email}`}><Mail size={13} />{user.email}</a>
-                {user.phone && <a href={`tel:${user.phone}`}><Phone size={13} />{user.phone}</a>}
-              </div>
+              {(user.email || user.phone) && (
+                <div className="profile-contact">
+                  {user.email && <a href={`mailto:${user.email}`}><Mail size={13} />{user.email}</a>}
+                  {user.phone && <a href={`tel:${user.phone}`}><Phone size={13} />{user.phone}</a>}
+                </div>
+              )}
             </div>
           </div>
 

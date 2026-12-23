@@ -43,7 +43,7 @@ export interface Page<T> {
 
 export interface UserResponse {
   id: number;
-  email: string;
+  email?: string;
   fullName: string;
   phone?: string;
   avatarUrl?: string;
