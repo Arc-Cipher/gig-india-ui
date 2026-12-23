@@ -14,7 +14,7 @@ export type OrderStatus =
 export type PaymentStatus = 'CREATED' | 'PAID' | 'FAILED';
 export type EscrowStatus = 'NOT_HELD' | 'HELD' | 'RELEASED' | 'REFUNDED';
 export type NotificationType = 'ORDER' | 'PAYMENT' | 'MESSAGE' | 'REVIEW';
-export type FileCategory = 'AVATAR' | 'PORTFOLIO_IMAGE' | 'PORTFOLIO_DOC' | 'GIG_IMAGE';
+export type FileCategory = 'AVATAR' | 'PORTFOLIO_IMAGE' | 'PORTFOLIO_DOC' | 'GIG_IMAGE' | 'DELIVERY_FILE';
 
 // ─── API Wrapper ─────────────────────────────────────────────────────────────
 

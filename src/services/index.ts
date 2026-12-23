@@ -232,6 +232,14 @@ export const fileApi = {
       .then((r) => r.data.data);
   },
 
+  uploadDeliveryFile: (orderId: number, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return api
+      .post<ApiResponse<FileAssetResponse>>(`/files/orders/${orderId}`, form)
+      .then((r) => r.data.data);
+  },
+
   getForUser: (userId: number, category: FileCategory) =>
     api.get<ApiResponse<FileAssetResponse[]>>(`/files/users/${userId}?category=${category}`).then((r) => r.data.data),
 

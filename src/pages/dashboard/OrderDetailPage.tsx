@@ -268,11 +268,7 @@ export function OrderDetailPage() {
     mutationFn: async () => {
       let finalFileUrl = deliverFileUrl;
       if (deliverFile) {
-        const isImage = deliverFile.type.startsWith('image/');
-        const asset = await fileApi.uploadUserFile(
-          isImage ? 'PORTFOLIO_IMAGE' : 'PORTFOLIO_DOC',
-          deliverFile
-        );
+        const asset = await fileApi.uploadDeliveryFile(orderId, deliverFile);
         finalFileUrl = asset.url;
       }
       return orderApi.deliver(orderId, {
