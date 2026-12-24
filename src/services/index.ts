@@ -124,6 +124,22 @@ export const gigApi = {
     }[];
   }) => api.post<ApiResponse<GigResponse>>('/gigs', data).then((r) => r.data.data),
 
+  update: (id: number, data: {
+    title: string;
+    description?: string;
+    categoryId: number;
+    tags?: string[];
+    thumbnailUrl?: string;
+    packages: {
+      tier: string;
+      title: string;
+      description?: string;
+      priceInr: number;
+      deliveryDays: number;
+      revisions: number;
+    }[];
+  }) => api.put<ApiResponse<GigResponse>>(`/gigs/${id}`, data).then((r) => r.data.data),
+
   updateStatus: (id: number, status: string) =>
     api.patch<ApiResponse<GigResponse>>(`/gigs/${id}/status`, null, { params: { status } }).then((r) => r.data.data),
 

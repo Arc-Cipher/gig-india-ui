@@ -296,6 +296,12 @@ export function SellerDashboardPage() {
                       Image
                     </Button>
 
+                    <Link to={`/gigs/${gig.id}/edit`}>
+                      <Button variant="outline" size="sm" title="Edit service">
+                        Edit
+                      </Button>
+                    </Link>
+
                     <Link to={`/gigs/${gig.id}`}>
                       <Button variant="outline" size="sm" title="View public page">
                         <Eye size={12} />

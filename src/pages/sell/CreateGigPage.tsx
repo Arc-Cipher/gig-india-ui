@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { categoryApi, gigApi, fileApi } from '@/services';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
@@ -36,7 +36,11 @@ const TIER_LABELS: Record<PackageTier, string> = {
 };
 
 export function CreateGigPage() {
+  const { id } = useParams<{ id?: string }>();
+  const editGigId = id ? Number(id) : null;
+  const isEditMode = editGigId !== null && Number.isFinite(editGigId);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -53,6 +57,38 @@ export function CreateGigPage() {
     queryFn: categoryApi.getAll,
     staleTime: 60_000,
   });
+
+  const { data: existingGig } = useQuery({
+    queryKey: ['gig', editGigId],
+    queryFn: () => gigApi.getById(editGigId!),
+    enabled: isEditMode,
+  });
+
+  useEffect(() => {
+    if (!existingGig) return;
+    setTitle(existingGig.title);
+    setDescription(existingGig.description || '');
+    setCategoryId(String(existingGig.categoryId));
+    setTags(existingGig.tags?.join(', ') || '');
+    if (existingGig.thumbnailUrl) {
+      setCoverPreviewUrl(existingGig.thumbnailUrl);
+    }
+    if (existingGig.packages?.length) {
+      const order: PackageTier[] = ['BASIC', 'STANDARD', 'PREMIUM'];
+      setPackages(
+        [...existingGig.packages]
+          .sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier))
+          .map((p) => ({
+            tier: p.tier,
+            title: p.title,
+            description: p.description || '',
+            priceInr: String(p.priceInr),
+            deliveryDays: String(p.deliveryDays),
+            revisions: String(p.revisions),
+          }))
+      );
+    }
+  }, [existingGig]);
 
   const enabledTiers: PackageTier[] = packages.map((p) => p.tier);
 
@@ -96,8 +132,7 @@ export function CreateGigPage() {
     setSubmitting(true);
 
     try {
-      // 1. Create Gig
-      const newGig = await gigApi.create({
+      const payload = {
         title: title.trim(),
         description: description.trim() || undefined,
         categoryId: Number(categoryId),
@@ -110,24 +145,33 @@ export function CreateGigPage() {
           deliveryDays: Number(p.deliveryDays),
           revisions: Number(p.revisions || 0),
         })),
-      });
+      };
+
+      // 1. Create or Update Gig
+      const savedGig = isEditMode
+        ? await gigApi.update(editGigId!, payload)
+        : await gigApi.create(payload);
 
       // 2. If image file was provided, upload it to the gig image endpoint
       if (coverFile) {
         try {
-          await fileApi.uploadGigImage(newGig.id, coverFile);
+          await fileApi.uploadGigImage(savedGig.id, coverFile);
         } catch {
-          navigate(`/gigs/${newGig.id}`, {
-            state: { notice: 'Service created, but the cover image did not upload. Use Add Photo to retry.' },
+          navigate(`/gigs/${savedGig.id}`, {
+            state: { notice: isEditMode ? 'Service updated, but the cover image did not upload. Use Add Photo to retry.' : 'Service created, but the cover image did not upload. Use Add Photo to retry.' },
           });
           return;
         }
       }
 
-      navigate(`/gigs/${newGig.id}`);
+      if (isEditMode) {
+        queryClient.invalidateQueries({ queryKey: ['gig', editGigId] });
+        queryClient.invalidateQueries({ queryKey: ['my-gigs'] });
+      }
+      navigate(`/gigs/${savedGig.id}`);
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        setApiError(err.response?.data?.message ?? 'Failed to create gig');
+        setApiError(err.response?.data?.message ?? (isEditMode ? 'Failed to update gig' : 'Failed to create gig'));
       } else {
         setApiError('An unexpected error occurred');
       }
@@ -152,8 +196,12 @@ export function CreateGigPage() {
           <ArrowLeft size={14} />
         </button>
         <div>
-          <h1 className="text-lg font-semibold text-neutral-900 tracking-tight">Create a New Service</h1>
-          <p className="text-xs text-neutral-500">Define your service deliverables, upload cover imagery, and set package tiers</p>
+          <h1 className="text-lg font-semibold text-neutral-900 tracking-tight">
+            {isEditMode ? 'Edit Service' : 'Create a New Service'}
+          </h1>
+          <p className="text-xs text-neutral-500">
+            {isEditMode ? 'Update your service deliverables, pricing tiers, or cover image' : 'Define your service deliverables, upload cover imagery, and set package tiers'}
+          </p>
         </div>
       </div>
 
@@ -355,7 +403,7 @@ export function CreateGigPage() {
             </Button>
             <Button type="submit" loading={submitting}>
               <Check size={13} />
-              Publish Service
+              {isEditMode ? 'Save Changes' : 'Publish Service'}
             </Button>
           </div>
         </form>

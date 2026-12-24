@@ -38,6 +38,7 @@ export function App() {
         <Route element={<ProtectedRoute allowedRoles={['FREELANCER']} />}>
           <Route path="/sell" element={<SellerDashboardPage />} />
           <Route path="/gigs/create" element={<CreateGigPage />} />
+          <Route path="/gigs/:id/edit" element={<CreateGigPage />} />
         </Route>
 
         {/* Catch-all 404 */}

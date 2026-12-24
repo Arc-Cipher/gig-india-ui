@@ -203,15 +203,22 @@ export function GigDetailPage() {
                 {gig.status}
               </Badge>
               {isOwner && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setUploadImageModal(true)}
-                  title="Upload more images to this gig"
-                >
-                  <Camera size={12} />
-                  Add Photo
-                </Button>
+                <>
+                  <Link to={`/gigs/${gig.id}/edit`}>
+                    <Button variant="outline" size="sm">
+                      Edit
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setUploadImageModal(true)}
+                    title="Upload more images to this gig"
+                  >
+                    <Camera size={12} />
+                    Add Photo
+                  </Button>
+                </>
               )}
             </div>
           </div>
