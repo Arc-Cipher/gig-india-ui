@@ -45,10 +45,11 @@ export function SellerDashboardPage() {
     enabled: !!user?.id,
   });
 
-  const { data: orders } = useQuery({
+  const { data: ordersPage } = useQuery({
     queryKey: ['orders-freelancer'],
-    queryFn: orderApi.myOrdersAsFreelancer,
+    queryFn: () => orderApi.myOrdersAsFreelancer(0, 50),
   });
+  const orders = ordersPage?.content;
 
   const updateStatusMutation = useMutation({
     mutationFn: ({ gigId, status }: { gigId: number; status: GigStatus }) =>

@@ -67,15 +67,17 @@ export function DashboardPage() {
   const { user } = useAuthStore();
   const isClient = user?.role === 'CLIENT';
   const [filter, setFilter] = useState<StatusFilter>('All');
+  const [page, setPage] = useState(0);
 
-  const { data: orders, isLoading, isError, refetch } = useQuery({
-    queryKey: isClient ? ['orders-client'] : ['orders-freelancer'],
-    queryFn: isClient ? orderApi.myOrdersAsClient : orderApi.myOrdersAsFreelancer,
+  const { data: ordersPage, isLoading, isError, refetch } = useQuery({
+    queryKey: isClient ? ['orders-client', page] : ['orders-freelancer', page],
+    queryFn: () => (isClient ? orderApi.myOrdersAsClient(page, 20) : orderApi.myOrdersAsFreelancer(page, 20)),
     staleTime: 30_000,
   });
 
+  const orders = ordersPage?.content;
   const filtered = filterOrders(orders ?? [], filter, isClient);
-  const totalOrders = orders?.length ?? 0;
+  const totalOrders = ordersPage?.totalElements ?? 0;
   const activeOrders = orders?.filter((order) =>
     ['PENDING_PAYMENT', 'PLACED', 'IN_PROGRESS', 'DELIVERED', 'REVISION'].includes(order.status)
   ).length ?? 0;
@@ -180,6 +182,32 @@ export function DashboardPage() {
           </div>
         )}
       </div>
+
+      {ordersPage && ordersPage.totalPages > 1 && (
+        <div className="mt-4 flex items-center justify-between text-xs text-neutral-600">
+          <span>
+            Page {ordersPage.number + 1} of {ordersPage.totalPages} ({ordersPage.totalElements} orders)
+          </span>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={ordersPage.number === 0}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+            >
+              Previous
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={ordersPage.number + 1 >= ordersPage.totalPages}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

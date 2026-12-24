@@ -54,20 +54,20 @@ function ChatPanel({ orderId, currentUserId }: { orderId: number; currentUserId:
   const bottomRef = useRef<HTMLDivElement>(null);
 
   // Load history
-  const { data: historyData, isLoading, isError: historyError, refetch: retryHistory } = useQuery({
+  const { data: historyPage, isLoading, isError: historyError, refetch: retryHistory } = useQuery({
     queryKey: ['chat', orderId],
-    queryFn: () => chatApi.history(orderId),
+    queryFn: () => chatApi.history(orderId, 0, 50),
   });
 
   useEffect(() => {
-    if (historyData) {
+    if (historyPage?.content) {
       setMessages((previous) => {
-        const byId = new Map((historyData as ChatMsg[]).map((message) => [message.id, message]));
+        const byId = new Map((historyPage.content as ChatMsg[]).map((message) => [message.id, message]));
         previous.forEach((message) => byId.set(message.id, message));
         return [...byId.values()].sort((first, second) => first.createdAt.localeCompare(second.createdAt));
       });
     }
-  }, [historyData]);
+  }, [historyPage]);
 
   // WebSocket
   useEffect(() => {
@@ -241,13 +241,13 @@ export function OrderDetailPage() {
     enabled: !!orderId,
   });
 
-  const { data: gigReviews } = useQuery({
+  const { data: gigReviewsPage } = useQuery({
     queryKey: ['reviews', order?.gigId],
-    queryFn: () => reviewApi.getForGig(order!.gigId),
+    queryFn: () => reviewApi.getForGig(order!.gigId, 0, 50),
     enabled: !!order?.gigId,
   });
 
-  const hasReviewedOrder = gigReviews?.some((review) => review.orderId === orderId) ?? false;
+  const hasReviewedOrder = gigReviewsPage?.content.some((review) => review.orderId === orderId) ?? false;
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['order', orderId] });

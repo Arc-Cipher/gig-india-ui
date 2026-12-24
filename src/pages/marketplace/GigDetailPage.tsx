@@ -40,6 +40,7 @@ export function GigDetailPage() {
 
   const [selectedTier, setSelectedTier] = useState<PackageTier>('BASIC');
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [reviewPage, setReviewPage] = useState(0);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [uploadImageModal, setUploadImageModal] = useState(false);
   const [requirements, setRequirements] = useState('');
@@ -60,11 +61,12 @@ export function GigDetailPage() {
     enabled: !!gigId,
   });
 
-  const { data: reviews } = useQuery({
-    queryKey: ['reviews', gigId],
-    queryFn: () => reviewApi.getForGig(gigId),
+  const { data: reviewsPage } = useQuery({
+    queryKey: ['reviews', gigId, reviewPage],
+    queryFn: () => reviewApi.getForGig(gigId, reviewPage, 10),
     enabled: !!gigId,
   });
+  const reviews = reviewsPage?.content;
 
   const createOrder = useMutation({
     mutationFn: (packageId: number) =>
@@ -289,6 +291,32 @@ export function GigDetailPage() {
                 ))}
               </div>
             )}
+
+            {reviewsPage && reviewsPage.totalPages > 1 && (
+              <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-600">
+                <span>
+                  Page {reviewsPage.number + 1} of {reviewsPage.totalPages}
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={reviewsPage.number === 0}
+                    onClick={() => setReviewPage((p) => Math.max(0, p - 1))}
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={reviewsPage.number + 1 >= reviewsPage.totalPages}
+                    onClick={() => setReviewPage((p) => p + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Package Comparison Matrix */}
@@ -353,7 +381,7 @@ export function GigDetailPage() {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                  Buyer Reviews ({reviews?.length ?? 0})
+                  Buyer Reviews ({reviewsPage?.totalElements ?? reviews?.length ?? 0})
                 </h2>
                 <div className="flex items-center gap-2 mt-1">
                   <StarRating value={gig.avgRating} showValue count={gig.reviewCount} />
@@ -380,6 +408,32 @@ export function GigDetailPage() {
                     )}
                   </div>
                 ))}
+              </div>
+            )}
+
+            {reviewsPage && reviewsPage.totalPages > 1 && (
+              <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-600">
+                <span>
+                  Page {reviewsPage.number + 1} of {reviewsPage.totalPages}
+                </span>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={reviewsPage.number === 0}
+                    onClick={() => setReviewPage((p) => Math.max(0, p - 1))}
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={reviewsPage.number + 1 >= reviewsPage.totalPages}
+                    onClick={() => setReviewPage((p) => p + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
               </div>
             )}
           </section>

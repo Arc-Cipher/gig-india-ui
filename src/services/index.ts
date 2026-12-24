@@ -150,8 +150,8 @@ export const gigApi = {
 // ─── Reviews ─────────────────────────────────────────────────────────────────
 
 export const reviewApi = {
-  getForGig: (gigId: number) =>
-    api.get<ApiResponse<ReviewResponse[]>>(`/reviews/gig/${gigId}`).then((r) => r.data.data),
+  getForGig: (gigId: number, page = 0, size = 10) =>
+    api.get<ApiResponse<Page<ReviewResponse>>>(`/reviews/gig/${gigId}`, { params: { page, size } }).then((r) => r.data.data),
 
   create: (data: { orderId: number; rating: number; comment?: string }) =>
     api.post<ApiResponse<ReviewResponse>>('/reviews', data).then((r) => r.data.data),
@@ -166,11 +166,11 @@ export const orderApi = {
   getById: (id: number) =>
     api.get<ApiResponse<OrderResponse>>(`/orders/${id}`).then((r) => r.data.data),
 
-  myOrdersAsClient: () =>
-    api.get<ApiResponse<OrderResponse[]>>('/orders/my/client').then((r) => r.data.data),
+  myOrdersAsClient: (page = 0, size = 20) =>
+    api.get<ApiResponse<Page<OrderResponse>>>('/orders/my/client', { params: { page, size } }).then((r) => r.data.data),
 
-  myOrdersAsFreelancer: () =>
-    api.get<ApiResponse<OrderResponse[]>>('/orders/my/freelancer').then((r) => r.data.data),
+  myOrdersAsFreelancer: (page = 0, size = 20) =>
+    api.get<ApiResponse<Page<OrderResponse>>>('/orders/my/freelancer', { params: { page, size } }).then((r) => r.data.data),
 
   start: (id: number) =>
     api.patch<ApiResponse<OrderResponse>>(`/orders/${id}/start`).then((r) => r.data.data),
@@ -207,17 +207,18 @@ export const paymentApi = {
 // ─── Chat ────────────────────────────────────────────────────────────────────
 
 export const chatApi = {
-  history: (orderId: number) =>
-    api.get<ApiResponse<{ id: number; senderId: number; senderName: string; content: string; createdAt: string }[]>>(
-      `/chat/orders/${orderId}/messages`
+  history: (orderId: number, page = 0, size = 50) =>
+    api.get<ApiResponse<Page<{ id: number; senderId: number; senderName: string; content: string; createdAt: string }>>>(
+      `/chat/orders/${orderId}/messages`,
+      { params: { page, size } }
     ).then((r) => r.data.data),
 };
 
 // ─── Notifications ───────────────────────────────────────────────────────────
 
 export const notificationApi = {
-  getAll: () =>
-    api.get<ApiResponse<NotificationResponse[]>>('/notifications').then((r) => r.data.data),
+  getAll: (page = 0, size = 20) =>
+    api.get<ApiResponse<Page<NotificationResponse>>>('/notifications', { params: { page, size } }).then((r) => r.data.data),
 
   unreadCount: () =>
     api.get<ApiResponse<{ count: number }>>('/notifications/unread-count').then((r) => r.data.data.count),

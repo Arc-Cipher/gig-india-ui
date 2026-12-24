@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { notificationApi } from '@/services';
@@ -17,12 +18,14 @@ const NOTIF_ICONS: Record<NotificationType, typeof Bell> = {
 export function NotificationsPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [page, setPage] = useState(0);
 
-  const { data: notifications, isLoading } = useQuery({
-    queryKey: ['notifications'],
-    queryFn: notificationApi.getAll,
+  const { data: notificationsPage, isLoading } = useQuery({
+    queryKey: ['notifications', page],
+    queryFn: () => notificationApi.getAll(page, 20),
     refetchInterval: 15_000,
   });
+  const notifications = notificationsPage?.content;
 
   const markReadMutation = useMutation({
     mutationFn: (id: number) => notificationApi.markRead(id),
@@ -135,6 +138,32 @@ export function NotificationsPage() {
           </div>
         )}
       </div>
+
+      {notificationsPage && notificationsPage.totalPages > 1 && (
+        <div className="mt-4 flex items-center justify-between text-xs text-neutral-600">
+          <span>
+            Page {notificationsPage.number + 1} of {notificationsPage.totalPages}
+          </span>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={notificationsPage.number === 0}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+            >
+              Previous
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={notificationsPage.number + 1 >= notificationsPage.totalPages}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
