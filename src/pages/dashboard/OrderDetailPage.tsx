@@ -698,12 +698,17 @@ export function OrderDetailPage() {
               )
             )}
 
-            {['PLACED', 'IN_PROGRESS', 'PENDING_PAYMENT'].includes(status) && (
+            {((isClient && ['PENDING_PAYMENT', 'PLACED', 'IN_PROGRESS'].includes(status) && (!deliveries || deliveries.length === 0))
+              || (isFreelancer && ['PENDING_PAYMENT', 'PLACED', 'IN_PROGRESS', 'DELIVERED', 'REVISION'].includes(status))) && (
               <Button
                 size="sm"
                 variant="ghost"
                 className="text-red-600 hover:bg-red-50 ml-auto"
-                onClick={() => cancelMut.mutate()}
+                onClick={() => {
+                  if (window.confirm('Cancel this order? Any captured payment will be refunded.')) {
+                    cancelMut.mutate();
+                  }
+                }}
                 loading={cancelMut.isPending}
               >
                 <X size={13} />
