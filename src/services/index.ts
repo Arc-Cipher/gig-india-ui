@@ -264,6 +264,13 @@ export const fileApi = {
     api.get<ApiResponse<FileAssetResponse[]>>(`/files/gigs/${gigId}`).then((r) => r.data.data),
 
   download: async (url: string) => {
+    const match = url.match(/\/api\/files\/(\d+)\/content/);
+    if (match) {
+      const signed = await api
+        .get<ApiResponse<{ url: string }>>(`/files/${match[1]}/signed-url`)
+        .then((r) => r.data.data.url);
+      return { signedUrl: signed };
+    }
     const endpoint = url.startsWith('/api/') ? url.slice(4) : url;
     const response = await api.get<Blob>(endpoint, { responseType: 'blob' });
     const disposition = response.headers['content-disposition'] as string | undefined;

@@ -325,15 +325,21 @@ export function OrderDetailPage() {
       return;
     }
     try {
-      const { blob, fileName } = await fileApi.download(url);
-      const blobUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = blobUrl;
-      anchor.download = fileName || `order-${orderId}-deliverable`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      const result = await fileApi.download(url);
+      if ('signedUrl' in result && result.signedUrl) {
+        window.open(result.signedUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if ('blob' in result && result.blob) {
+        const blobUrl = URL.createObjectURL(result.blob);
+        const anchor = document.createElement('a');
+        anchor.href = blobUrl;
+        anchor.download = result.fileName || `order-${orderId}-deliverable`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      }
     } catch {
       setDeliveryDownloadError('Could not download this deliverable. Check your access and try again.');
     }
