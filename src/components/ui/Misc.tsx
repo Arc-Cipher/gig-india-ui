@@ -1,5 +1,6 @@
 import { useEffect, useState, type ImgHTMLAttributes } from 'react';
 import api from '@/lib/api';
+import { BACKEND_URL } from '@/lib/env';
 import { cn, createFallbackImage } from '@/lib/utils';
 
 interface AssetImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
@@ -10,7 +11,10 @@ interface AssetImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src
 export function AssetImage({ src, alt = '', fallbackLabel, className, onError, ...props }: AssetImageProps) {
   const [assetUrl, setAssetUrl] = useState<{ source: string; url: string } | null>(null);
   const [failed, setFailed] = useState(false);
-  const isProtectedAsset = src?.startsWith('/api/files/');
+  const normalizedSrc = src && BACKEND_URL && src.startsWith(BACKEND_URL)
+    ? src.slice(BACKEND_URL.length)
+    : src;
+  const isProtectedAsset = normalizedSrc?.startsWith('/api/files/');
 
   useEffect(() => {
     let cancelled = false;
@@ -18,13 +22,13 @@ export function AssetImage({ src, alt = '', fallbackLabel, className, onError, .
     setFailed(false);
     setAssetUrl(null);
 
-    if (!src?.startsWith('/api/files/')) {
+    if (!normalizedSrc?.startsWith('/api/files/')) {
       return () => {
         cancelled = true;
       };
     }
 
-    const endpoint = src.startsWith('/api/') ? src.slice(4) : src;
+    const endpoint = normalizedSrc.startsWith('/api/') ? normalizedSrc.slice(4) : normalizedSrc;
     api.get<Blob>(endpoint, { responseType: 'blob' })
       .then(({ data }) => {
         objectUrl = URL.createObjectURL(data);
@@ -32,7 +36,7 @@ export function AssetImage({ src, alt = '', fallbackLabel, className, onError, .
           URL.revokeObjectURL(objectUrl);
           return;
         }
-        setAssetUrl({ source: src, url: objectUrl });
+        setAssetUrl({ source: src!, url: objectUrl });
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -42,7 +46,7 @@ export function AssetImage({ src, alt = '', fallbackLabel, className, onError, .
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [src]);
+  }, [src, normalizedSrc]);
 
   const displaySrc = failed || !src
     ? createFallbackImage(fallbackLabel || alt)

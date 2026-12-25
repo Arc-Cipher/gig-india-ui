@@ -1,4 +1,5 @@
 import api from '@/lib/api';
+import { BACKEND_URL, resolveBackendUrl } from '@/lib/env';
 import type {
   ApiResponse,
   AuthResponse,
@@ -271,14 +272,15 @@ export const fileApi = {
         .then((r) => r.data.data.url);
       return { signedUrl: signed };
     }
-    const endpoint = url.startsWith('/api/') ? url.slice(4) : url;
+    const stripped = BACKEND_URL && url.startsWith(BACKEND_URL) ? url.slice(BACKEND_URL.length) : url;
+    const endpoint = stripped.startsWith('/api/') ? stripped.slice(4) : stripped;
     const response = await api.get<Blob>(endpoint, { responseType: 'blob' });
     const disposition = response.headers['content-disposition'] as string | undefined;
     const fileName = disposition?.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i)?.[1];
     return { blob: response.data, fileName };
   },
 
-  contentUrl: (id: number) => `/api/files/${id}/content`,
+  contentUrl: (id: number) => resolveBackendUrl(`/api/files/${id}/content`),
 
   delete: (id: number) => api.delete<ApiResponse<void>>(`/files/${id}`),
 };

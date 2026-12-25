@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
+import { BACKEND_URL, WS_ENDPOINT } from '@/lib/env';
 import type { DeliveryResponse } from '@/types/api';
 
 interface ChatMsg {
@@ -72,7 +73,7 @@ function ChatPanel({ orderId, currentUserId }: { orderId: number; currentUserId:
   // WebSocket
   useEffect(() => {
     const client = new Client({
-      webSocketFactory: () => new SockJS('/ws'),
+      webSocketFactory: () => new SockJS(WS_ENDPOINT),
       connectHeaders: { Authorization: `Bearer ${token}` },
       onConnect: () => {
         setConnected(true);
@@ -320,7 +321,9 @@ export function OrderDetailPage() {
 
   const downloadDelivery = async (url: string) => {
     setDeliveryDownloadError('');
-    if (!url.startsWith('/api/files/')) {
+    const isInternalFile = url.startsWith('/api/files/')
+      || (BACKEND_URL && url.startsWith(`${BACKEND_URL}/api/files/`));
+    if (!isInternalFile) {
       window.open(url, '_blank', 'noopener,noreferrer');
       return;
     }
